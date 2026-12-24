@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KML Viewer</title>
+  <link rel="stylesheet" href="/vendor/leaflet.css" />
+  <link rel="stylesheet" href="/app.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z" fill="#4da3ff"/>
+          <circle cx="12" cy="9" r="3.2" fill="#fff"/>
+        </svg>
+        <span class="brand-name">KML Viewer</span>
+        <span class="doc-name" id="docName">Untitled</span>
+        <span class="source-name" id="sourceName"></span>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn" id="btnNew" title="New empty document">New</button>
+        <label class="btn" title="Open a local .kml file">
+          Open KML
+          <input type="file" id="fileInput" accept=".kml,application/vnd.google-earth.kml+xml,application/xml,text/xml" hidden />
+        </label>
+        <button class="btn" id="btnLoadPath" title="Load a KML file by path on this machine">Open Path...</button>
+        <button class="btn" id="btnSave" title="Save to the source file path">Save</button>
+        <button class="btn" id="btnSaveAs" title="Save to a path on this machine">Save As...</button>
+        <button class="btn btn-primary" id="btnExport" title="Download the KML file">Export</button>
+        <button class="btn" id="btnSettings" title="Map settings">Settings</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="panel-header">
+            <span>Points</span>
+            <div class="panel-header-actions">
+              <button class="btn btn-small" id="btnPickFiltered" title="Add all points matching the current filter to Picked Points">Pick filtered</button>
+              <span class="count" id="pointCount">0</span>
+            </div>
+          </div>
+          <div class="panel-tools">
+            <input type="text" id="filterInput" class="input" placeholder="Filter points..." />
+          </div>
+          <div class="point-list" id="pointList"></div>
+        </div>
+
+        <div class="sidebar-splitter" id="sidebarSplitter" data-split="0" role="separator" aria-orientation="horizontal" aria-label="Resize Points and Selected Point panels" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0" title="Drag to resize panels (double-click to reset)">
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="panel panel-details">
+          <div class="panel-header">
+            <span>Selected Point</span>
+            <div class="panel-header-actions">
+              <button class="btn btn-small" id="btnPick" title="Add selected point to Picked Points" disabled>+ Pick</button>
+              <button class="btn btn-small btn-danger" id="btnDelete" title="Delete selected point" disabled>Delete</button>
+            </div>
+          </div>
+          <div class="details" id="detailsPanel">
+            <div class="empty-state" id="noSelection">Select a point on the map or in the list, or use "Add point" mode to place a new one.</div>
+            <form id="detailsForm" class="details-form" style="display:none">
+              <label class="field">
+                <span>Name</span>
+                <input type="text" id="fName" class="input" />
+              </label>
+              <label class="field">
+                <span>Description</span>
+                <textarea id="fDescription" class="input" rows="3"></textarea>
+              </label>
+              <div class="field-row">
+                <label class="field">
+                  <span>Latitude</span>
+                  <input type="number" step="any" id="fLat" class="input" />
+                </label>
+                <label class="field">
+                  <span>Longitude</span>
+                  <input type="number" step="any" id="fLon" class="input" />
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Icon</span>
+                  <select id="fIcon" class="input">
+                    <option value="pin">Pin</option>
+                    <option value="circle">Circle</option>
+                    <option value="square">Square</option>
+                    <option value="diamond">Diamond</option>
+                    <option value="triangle">Triangle</option>
+                    <option value="star">Star</option>
+                    <option value="flag">Flag</option>
+                    <option value="home">Home</option>
+                    <option value="cross">Cross</option>
+                  </select>
+                </label>
+                <label class="field">
+                  <span>Color</span>
+                  <div class="color-row">
+                    <input type="color" id="fColor" class="input-color" value="#3388ff" />
+                    <input type="text" id="fColorText" class="input" value="#3388ff" />
+                  </div>
+                </label>
+              </div>
+              <div class="field-row">
+                <label class="field">
+                  <span>Scale</span>
+                  <input type="number" step="0.1" min="0.2" max="4" id="fScale" class="input" value="1" />
+                </label>
+                <label class="field field-checkbox">
+                  <span>Label</span>
+                  <label class="checkbox-label">
+                    <input type="checkbox" id="fLabelVisible" />
+                    <span>Show name on map</span>
+                  </label>
+                </label>
+              </div>
+              <div class="field-hint">Tip: drag the marker on the map to move it. Coordinates update automatically.</div>
+            </form>
+          </div>
+        </div>
+
+        <div class="sidebar-splitter" id="sidebarSplitter2" data-split="1" role="separator" aria-orientation="horizontal" aria-label="Resize Selected Point and Picked Points panels" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0" title="Drag to resize panels (double-click to reset)">
+          <span class="splitter-grip"></span>
+        </div>
+
+        <div class="panel panel-picked">
+          <div class="panel-header">
+            <span>Picked Points</span>
+            <div class="panel-header-actions">
+              <span class="count" id="pickedCount">0</span>
+              <button class="btn btn-small btn-danger" id="btnClearPicked" title="Remove all picked points" disabled>Clear</button>
+            </div>
+          </div>
+          <div class="picked-list" id="pickedList"></div>
+          <div class="picked-footer">
+            <label class="field">
+              <span>Output KML name</span>
+              <input type="text" id="pickedName" class="input" placeholder="Points of Interest" />
+            </label>
+            <div class="picked-actions">
+              <button class="btn btn-small" id="btnSavePickedAs" title="Save picked points to a KML path on this machine" disabled>Save As...</button>
+              <button class="btn btn-small btn-primary" id="btnExportPicked" title="Download picked points as a separate KML file" disabled>Export KML</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="map-wrap">
+        <div id="map"></div>
+        <div class="map-toolbar">
+          <button class="btn map-btn" id="btnAddMode" title="Click the map to add a new point">+ Add point</button>
+          <button class="btn map-btn" id="btnFit" title="Zoom to fit all points">Fit all</button>
+          <div class="map-toolbar-spacer"></div>
+          <div class="add-style" id="addStylePanel">
+            <span class="add-style-label">New point style:</span>
+            <select id="newIcon" class="input input-small">
+              <option value="pin">Pin</option>
+              <option value="circle">Circle</option>
+              <option value="square">Square</option>
+              <option value="diamond">Diamond</option>
+              <option value="triangle">Triangle</option>
+              <option value="star">Star</option>
+              <option value="flag">Flag</option>
+              <option value="home">Home</option>
+              <option value="cross">Cross</option>
+            </select>
+            <input type="color" id="newColor" class="input-color" value="#e74c3c" title="New point color" />
+          </div>
+        </div>
+        <div class="map-status" id="mapStatus">Ready</div>
+      </main>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" style="display:none">
+    <div class="modal">
+      <div class="modal-header">
+        <span id="modalTitle">Settings</span>
+        <button class="btn btn-small" id="modalClose">Close</button>
+      </div>
+      <div class="modal-body" id="modalBody"></div>
+      <div class="modal-footer" id="modalFooter"></div>
+    </div>
+  </div>
+
+  <script src="/vendor/leaflet.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>Sample Waypoints</name>
+    <Style id="redPin">
+      <IconStyle>
+        <color>ff3333ee</color>
+        <scale>1.1</scale>
+        <Icon><href>http://maps.google.com/mapfiles/kml/pushpin/red-pushpin.png</href></Icon>
+      </IconStyle>
+    </Style>
+    <Style id="greenStar">
+      <IconStyle>
+        <color>ff55cc44</color>
+        <scale>1.2</scale>
+        <Icon><href>http://maps.google.com/mapfiles/kml/shapes/star.png</href></Icon>
+      </IconStyle>
+    </Style>
+    <Folder>
+      <name>Waypoints</name>
+      <Placemark>
+        <name>Start</name>
+        <description>Starting point</description>
+        <styleUrl>#redPin</styleUrl>
+        <Point><coordinates>-122.4194,37.7749,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Scenic overlook</name>
+        <description>Star-marked viewpoint</description>
+        <styleUrl>#greenStar</styleUrl>
+        <Point><coordinates>-122.1100,37.3900,0</coordinates></Point>
+      </Placemark>
+      <Placemark>
+        <name>Finish</name>
+        <Point><coordinates>-121.8863,36.9784,0</coordinates></Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>
